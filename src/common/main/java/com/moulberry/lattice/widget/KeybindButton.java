@@ -1,5 +1,7 @@
 package com.moulberry.lattice.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import com.moulberry.lattice.LatticeMultiversion;
 import com.moulberry.lattice.keybind.KeybindInterface;
 import com.moulberry.lattice.keybind.LatticeInputType;
 import net.minecraft.ChatFormatting;
@@ -10,7 +12,6 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.jetbrains.annotations.ApiStatus;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.Collection;
 import java.util.function.Supplier;
@@ -46,57 +47,54 @@ public class KeybindButton extends Button implements WidgetExtraFunctionality {
     }
 
     @Override
-    public boolean handleRawInput(LatticeInputType inputType, int value, boolean release) {
+    public boolean handleRawInput(LatticeInputType inputType, int value, int modifiers, boolean release) {
+        var mainInputType = LatticeMultiversion.keyboardInputType();
+
         if (release) {
-            if (this.allowModifiers && inputType == LatticeInputType.KEYSYM && value == this.lastPressedModKey) {
+            if (this.allowModifiers && inputType == mainInputType && value == this.lastPressedModKey) {
                 this.editing = false;
                 return true;
             }
             return false;
         }
 
-        if (inputType == LatticeInputType.KEYSYM && value == GLFW.GLFW_KEY_ESCAPE) {
+        if (inputType == mainInputType && value == InputConstants.KEY_ESCAPE) {
             this.keybindInterface.setUnbound();
             this.editing = false;
             return true;
         }
 
-        long window = Minecraft.getInstance().getWindow().handle();
         boolean shiftMod = false;
         boolean ctrlMod = false;
         boolean altMod = false;
         boolean superMod = false;
 
         if (this.allowModifiers) {
-            shiftMod = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SHIFT) != GLFW.GLFW_RELEASE ||
-                    GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) != GLFW.GLFW_RELEASE;
-            ctrlMod = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_CONTROL) != GLFW.GLFW_RELEASE ||
-                    GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_CONTROL) != GLFW.GLFW_RELEASE;
-            altMod = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_ALT) != GLFW.GLFW_RELEASE ||
-                    GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_ALT) != GLFW.GLFW_RELEASE;
-            superMod = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SUPER) != GLFW.GLFW_RELEASE ||
-                    GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SUPER) != GLFW.GLFW_RELEASE;
+            shiftMod = (modifiers & InputConstants.MOD_SHIFT) != 0;
+            ctrlMod = (modifiers & InputConstants.MOD_CONTROL) != 0;
+            altMod = (modifiers & InputConstants.MOD_ALT) != 0;
+            superMod = (modifiers & InputConstants.MOD_SUPER) != 0;
         }
 
         boolean continueEditing = false;
 
-        if (this.allowModifiers && inputType == LatticeInputType.KEYSYM) {
-            if (value == GLFW.GLFW_KEY_LEFT_SHIFT || value == GLFW.GLFW_KEY_RIGHT_SHIFT) {
+        if (this.allowModifiers && inputType == mainInputType) {
+            if (value == InputConstants.KEY_LSHIFT || value == InputConstants.KEY_RSHIFT) {
                 shiftMod = false;
                 continueEditing = true;
                 this.lastPressedModKey = value;
             }
-            if (value == GLFW.GLFW_KEY_LEFT_CONTROL || value == GLFW.GLFW_KEY_RIGHT_CONTROL) {
+            if (value == InputConstants.KEY_LCONTROL || value == InputConstants.KEY_RCONTROL) {
                 ctrlMod = false;
                 continueEditing = true;
                 this.lastPressedModKey = value;
             }
-            if (value == GLFW.GLFW_KEY_LEFT_ALT || value == GLFW.GLFW_KEY_RIGHT_ALT) {
+            if (value == InputConstants.KEY_LALT || value == InputConstants.KEY_RALT) {
                 altMod = false;
                 continueEditing = true;
                 this.lastPressedModKey = value;
             }
-            if (value == GLFW.GLFW_KEY_LEFT_SUPER || value == GLFW.GLFW_KEY_RIGHT_SUPER) {
+            if (value == LatticeMultiversion.keyLeftSuper() || value == LatticeMultiversion.keyRightSuper()) {
                 superMod = false;
                 continueEditing = true;
                 this.lastPressedModKey = value;

@@ -27,11 +27,12 @@ public class LatticeMixinConfigPlugin implements IMixinConfigPlugin {
             Map.entry("1.21.9", 9),
             Map.entry("1.21.11", 10),
             Map.entry("26.1", 11),
-            Map.entry("26.2", 12)
+            Map.entry("26.2", 12),
+            Map.entry("26.3", 13)
     );
 
     private static final Map<String, List<String>> versionedMixinMap = Map.ofEntries(
-        Map.entry("MixinLatticeMultiversion", List.of("26.1", "26.2"))
+        Map.entry("MixinLatticeMultiversion", List.of("26.1", "26.2", "26.3"))
     );
 
 

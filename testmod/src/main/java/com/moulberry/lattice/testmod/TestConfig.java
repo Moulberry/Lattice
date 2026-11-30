@@ -1,5 +1,6 @@
 package com.moulberry.lattice.testmod;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.moulberry.lattice.LatticeDynamicFrequency;
 import com.moulberry.lattice.WidgetFunction;
 import com.moulberry.lattice.annotation.LatticeCategory;
@@ -14,7 +15,6 @@ import com.moulberry.lattice.annotation.LatticeOption;
 import com.moulberry.lattice.keybind.LatticeInputType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -124,7 +124,7 @@ public class TestConfig {
 
         @LatticeOption(title = "Custom", description = "This is a custom keybind type. It supports modifiers", translate = false)
         @LatticeWidgetKeybind(allowModifiers = true)
-        public CustomKeybind customKeybind = new CustomKeybind(LatticeInputType.KEYSYM, GLFW.GLFW_KEY_J, false, true, false, false);
+        public CustomKeybind customKeybind = new CustomKeybind(LatticeInputType.SCANCODE, InputConstants.KEY_J, false, true, false, false);
     }
 
     @LatticeCategory(name = "Dynamic", translate = false)

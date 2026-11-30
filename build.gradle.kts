@@ -69,6 +69,7 @@ cloche {
 
         mixins.from("src/26.1/main/mixins/lattice261.mixins.json")
         mixins.from("src/26.2/main/mixins/lattice262.mixins.json")
+        mixins.from("src/26.3/main/mixins/lattice263.mixins.json")
     }
 
     val neoforgecommon = common("neoforgecommon")
@@ -85,13 +86,13 @@ cloche {
         }
     }
 
-    fun create(version: String, fabricLoader: String, neoforge: String) {
+    fun create(version: String, neoforge: String) {
         val commonTarget = createCommon(version)
 
         val rawVersion = version.split("-")[0]
         fabric("fabric:${rawVersion}") {
             minecraftVersion = version
-            loaderVersion = fabricLoader
+            loaderVersion = "0.19.5"
 
             dependsOn(commonTarget, fabriccommon)
 
@@ -118,9 +119,9 @@ cloche {
         }
     }
 
-    //create("26.3", "0.19.5", "26.3.0.101")
-    create("26.2", "0.19.3", "26.2.0.93")
-    create("26.1", "0.18.4", "26.1.0.19-beta")
+    create("26.3", "26.3.0.118")
+    create("26.2", "26.2.0.93")
+    create("26.1", "26.1.0.19-beta")
 }
 
 tasks.register<Jar>("buildMerged") {
