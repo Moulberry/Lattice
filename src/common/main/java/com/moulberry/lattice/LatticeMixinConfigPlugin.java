@@ -37,7 +37,7 @@ public class LatticeMixinConfigPlugin implements IMixinConfigPlugin {
 
 
     public static String getVersion() {
-        return PlatformImplementation.getImplementation().getVersion();
+        return PlatformImplementation.getImplementation().getVersion().split("-")[0];
     }
 
     @Override
