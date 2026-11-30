@@ -27,11 +27,12 @@ public class LatticeMixinConfigPlugin implements IMixinConfigPlugin {
         Map.entry("v1219", 4548),
         Map.entry("v12111", 4663),
         Map.entry("v261", 4764),
-        Map.entry("v262", 4883)
+        Map.entry("v262", 4883),
+        Map.entry("v263", 4998)
     );
 
     private static final Map<String, List<String>> versionedMixinMap = Map.ofEntries(
-        Map.entry("MixinLatticeMultiversion", List.of("v261", "v262"))
+        Map.entry("MixinLatticeMultiversion", List.of("v261", "v262", "v263"))
     );
 
     @Override

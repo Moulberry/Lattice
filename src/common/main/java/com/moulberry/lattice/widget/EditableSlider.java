@@ -1,5 +1,6 @@
 package com.moulberry.lattice.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -13,7 +14,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
@@ -88,7 +88,7 @@ public abstract class EditableSlider<T> extends AbstractSliderButton {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         int button = event.button();
-        if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT || (event.hasControlDownWithQuirk() && button == GLFW.GLFW_MOUSE_BUTTON_LEFT)) {
+        if (button == InputConstants.MOUSE_BUTTON_RIGHT || (event.hasControlDownWithQuirk() && button == InputConstants.MOUSE_BUTTON_LEFT)) {
             if (this.allowManualInput && !this.editBox.isFocused()) {
                 setEditBoxFocus(true);
                 return true;
@@ -104,7 +104,7 @@ public abstract class EditableSlider<T> extends AbstractSliderButton {
     public boolean keyPressed(KeyEvent event) {
         if (this.editBox.isFocused()) {
             int key = event.key();
-            if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+            if (key == InputConstants.KEY_ESCAPE || key == InputConstants.KEY_RETURN) {
                 setEditBoxFocus(false);
                 return true;
             }

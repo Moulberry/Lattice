@@ -21,7 +21,7 @@ public interface WidgetExtraFunctionality {
         return false;
     }
 
-    default boolean handleRawInput(LatticeInputType inputType, int value, boolean release) {
+    default boolean handleRawInput(LatticeInputType inputType, int value, int modifiers, boolean release) {
         return false;
     }
 

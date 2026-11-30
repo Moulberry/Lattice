@@ -47,8 +47,8 @@ public class CustomKeybind implements KeybindInterface {
         }
 
         Component name = switch (this.type) {
-            case KEYSYM -> InputConstants.Type.KEYSYM.getOrCreate(this.value).getDisplayName();
-            case SCANCODE -> InputConstants.Type.SCANCODE.getOrCreate(this.value).getDisplayName();
+            case KEYSYM -> throw new UnsupportedOperationException();
+            case SCANCODE -> InputConstants.Type.KEYBOARD.getOrCreate(this.value).getDisplayName();
             case MOUSE -> InputConstants.Type.MOUSE.getOrCreate(this.value).getDisplayName();
         };
 

@@ -1,5 +1,6 @@
 package com.moulberry.lattice;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.moulberry.lattice.element.LatticeElement;
 import com.moulberry.lattice.element.LatticeElements;
 import com.moulberry.lattice.keybind.LatticeInputType;
@@ -24,7 +25,6 @@ import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.*;
 import java.util.function.BooleanSupplier;
@@ -364,7 +364,7 @@ public class LatticeConfigScreen extends Screen {
         double mouseY = event.y();
 
         if (this.currentExtraFunctionalityWidget != null && this.currentExtraFunctionalityWidget.listeningForRawKeyInput()) {
-            sendRawInputToWidget(LatticeInputType.MOUSE, mouseButton, false);
+            sendRawInputToWidget(LatticeInputType.MOUSE, mouseButton, event.modifiers(), false);
             return true;
         }
 
@@ -418,8 +418,8 @@ public class LatticeConfigScreen extends Screen {
         return false;
     }
 
-    private void sendRawInputToWidget(LatticeInputType inputType, int value, boolean release) {
-        if (this.currentExtraFunctionalityWidget.handleRawInput(inputType, value, release)) {
+    private void sendRawInputToWidget(LatticeInputType inputType, int value, int modifiers, boolean release) {
+        if (this.currentExtraFunctionalityWidget.handleRawInput(inputType, value, modifiers, release)) {
             if (this.searching) {
                 callAfterRawInputHandledByAnyRecursive(this.elementSearcher.getSearchedWidgets(this.font, this.buttonWidth));
             } else {
@@ -452,7 +452,7 @@ public class LatticeConfigScreen extends Screen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         if (this.currentExtraFunctionalityWidget != null && this.currentExtraFunctionalityWidget.listeningForRawKeyInput()) {
-            sendRawInputToWidget(LatticeInputType.MOUSE, event.button(), true);
+            sendRawInputToWidget(LatticeInputType.MOUSE, event.button(), event.modifiers(), true);
             return true;
         }
 
@@ -560,15 +560,23 @@ public class LatticeConfigScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        int keysym = event.key();
-        int scancode = event.scancode();
+        int key = event.key();
 
         if (this.currentExtraFunctionalityWidget != null && this.currentExtraFunctionalityWidget.listeningForRawKeyInput()) {
-            if (keysym != GLFW.GLFW_KEY_UNKNOWN) {
-                sendRawInputToWidget(LatticeInputType.KEYSYM, keysym, false);
-            } else {
-                sendRawInputToWidget(LatticeInputType.SCANCODE, scancode, false);
+            int keysym = LatticeMultiversion.getKeysym(event);
+            int scancode = LatticeMultiversion.getScancode(event);
+            LatticeInputType mainKeyboard = LatticeMultiversion.keyboardInputType();
+
+            if (mainKeyboard == LatticeInputType.KEYSYM && keysym != 0) {
+                sendRawInputToWidget(LatticeInputType.KEYSYM, keysym, event.modifiers(), false);
+            } else if (mainKeyboard == LatticeInputType.SCANCODE && scancode != 0) {
+                sendRawInputToWidget(LatticeInputType.SCANCODE, scancode, event.modifiers(), false);
+            } else if (keysym != 0) {
+                sendRawInputToWidget(LatticeInputType.KEYSYM, keysym, event.modifiers(), false);
+            } else if (scancode != 0) {
+                sendRawInputToWidget(LatticeInputType.SCANCODE, scancode, event.modifiers(), false);
             }
+
             return true;
         }
 
@@ -578,7 +586,7 @@ public class LatticeConfigScreen extends Screen {
 
         GuiEventListener popupWidget = this.getPopup();
         if (popupWidget != null) {
-            if (keysym == GLFW.GLFW_KEY_ESCAPE) {
+            if (key == InputConstants.KEY_ESCAPE) {
                 this.clearFocusInternal();
                 return true;
             }
@@ -586,14 +594,19 @@ public class LatticeConfigScreen extends Screen {
                 return true;
             }
             if (popupWidget instanceof ContainerEventHandler containerWidget) {
-                FocusNavigationEvent focusNavigationEvent = switch (keysym) {
-                    case GLFW.GLFW_KEY_TAB -> new FocusNavigationEvent.TabNavigation(!event.hasShiftDown());
-                    case GLFW.GLFW_KEY_RIGHT -> new FocusNavigationEvent.ArrowNavigation(ScreenDirection.RIGHT);
-                    case GLFW.GLFW_KEY_LEFT -> new FocusNavigationEvent.ArrowNavigation(ScreenDirection.LEFT);
-                    case GLFW.GLFW_KEY_DOWN -> new FocusNavigationEvent.ArrowNavigation(ScreenDirection.DOWN);
-                    case GLFW.GLFW_KEY_UP -> new FocusNavigationEvent.ArrowNavigation(ScreenDirection.UP);
-                    default -> null;
-                };
+                // Can't use switch because not constant
+                FocusNavigationEvent focusNavigationEvent = null;
+                if (key == InputConstants.KEY_TAB) {
+                    focusNavigationEvent = new FocusNavigationEvent.TabNavigation(!event.hasShiftDown());
+                } else if (key == InputConstants.KEY_RIGHT) {
+                    focusNavigationEvent = new FocusNavigationEvent.ArrowNavigation(ScreenDirection.RIGHT);
+                } else if (key == InputConstants.KEY_LEFT) {
+                    focusNavigationEvent = new FocusNavigationEvent.ArrowNavigation(ScreenDirection.LEFT);
+                } else if (key == InputConstants.KEY_DOWN) {
+                    focusNavigationEvent = new FocusNavigationEvent.ArrowNavigation(ScreenDirection.DOWN);
+                } else if (key == InputConstants.KEY_UP) {
+                    focusNavigationEvent = new FocusNavigationEvent.ArrowNavigation(ScreenDirection.UP);
+                }
                 if (focusNavigationEvent != null) {
                     ComponentPath componentPath = containerWidget.nextFocusPath(focusNavigationEvent);
                     if (componentPath == null && focusNavigationEvent instanceof FocusNavigationEvent.TabNavigation) {
@@ -615,7 +628,7 @@ public class LatticeConfigScreen extends Screen {
             }
         }
 
-        if (keysym == GLFW.GLFW_KEY_ESCAPE && this.searching) {
+        if (key == InputConstants.KEY_ESCAPE && this.searching) {
             this.searchBox.setValue("");
             this.setFocused(this.searchBox);
             return true;
@@ -625,7 +638,7 @@ public class LatticeConfigScreen extends Screen {
             return true;
         }
 
-        if (keysym == GLFW.GLFW_KEY_F && event.hasControlDownWithQuirk()) {
+        if (key == InputConstants.KEY_F && event.hasControlDownWithQuirk()) {
             this.setFocused(this.searchBox);
             return true;
         }
@@ -635,14 +648,19 @@ public class LatticeConfigScreen extends Screen {
 
     @Override
     public boolean keyReleased(KeyEvent event) {
-        int keysym = event.key();
-        int scancode = event.scancode();
-
         if (this.currentExtraFunctionalityWidget != null && this.currentExtraFunctionalityWidget.listeningForRawKeyInput()) {
-            if (keysym != GLFW.GLFW_KEY_UNKNOWN) {
-                sendRawInputToWidget(LatticeInputType.KEYSYM, keysym, true);
-            } else {
-                sendRawInputToWidget(LatticeInputType.SCANCODE, scancode, true);
+            int keysym = LatticeMultiversion.getKeysym(event);
+            int scancode = LatticeMultiversion.getScancode(event);
+            LatticeInputType mainKeyboard = LatticeMultiversion.keyboardInputType();
+
+            if (mainKeyboard == LatticeInputType.KEYSYM && keysym != 0) {
+                sendRawInputToWidget(LatticeInputType.KEYSYM, keysym, event.modifiers(), true);
+            } else if (mainKeyboard == LatticeInputType.SCANCODE && scancode != 0) {
+                sendRawInputToWidget(LatticeInputType.SCANCODE, scancode, event.modifiers(), true);
+            } else if (keysym != 0) {
+                sendRawInputToWidget(LatticeInputType.KEYSYM, keysym, event.modifiers(), true);
+            } else if (scancode != 0) {
+                sendRawInputToWidget(LatticeInputType.SCANCODE, scancode, event.modifiers(), true);
             }
             return true;
         }

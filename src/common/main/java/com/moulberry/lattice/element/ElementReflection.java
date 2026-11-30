@@ -2,6 +2,7 @@ package com.moulberry.lattice.element;
 
 import com.google.gson.reflect.TypeToken;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.moulberry.lattice.LatticeMultiversion;
 import com.moulberry.lattice.annotation.LatticeFormatValues;
 import com.moulberry.lattice.annotation.constraint.LatticeEnableIf;
 import com.moulberry.lattice.annotation.constraint.LatticeShowIf;
@@ -842,13 +843,11 @@ public class ElementReflection {
 
                         @Override
                         public void setKey(LatticeInputType type, int value, boolean shiftMod, boolean ctrlMod, boolean altMod, boolean superMod) {
-                            var key = switch (type) {
-                                case KEYSYM -> InputConstants.Type.KEYSYM.getOrCreate(value);
-                                case SCANCODE -> InputConstants.Type.SCANCODE.getOrCreate(value);
-                                case MOUSE -> InputConstants.Type.MOUSE.getOrCreate(value);
-                            };
-                            keyMapping.setKey(key);
-                            KeyMapping.resetMapping();
+                            InputConstants.Key key = LatticeMultiversion.createKey(type, value);
+                            if (key != null) {
+                                keyMapping.setKey(key);
+                                KeyMapping.resetMapping();
+                            }
                         }
 
                         @Override
