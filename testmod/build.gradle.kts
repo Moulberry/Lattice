@@ -40,7 +40,7 @@ cloche {
     }
 
     fun createFabric(version: String, apiVersion: String) {
-        fabric("fabric:${version}") {
+        fabric("fabric") {
             minecraftVersion = version
             loaderVersion = "0.19.5"
 
@@ -65,7 +65,7 @@ cloche {
     }
 
     fun createNeoforge(version: String, neoforgeVersion: String) {
-        neoforge("neoforge:${version}") {
+        neoforge("neoforge") {
             minecraftVersion = version
             loaderVersion = neoforgeVersion
 
@@ -87,10 +87,11 @@ cloche {
             }
         }
     }
+//    createNeoforge("26.1", "26.1.0.19-beta")
+//    createNeoforge("26.2", "26.2.0.93")
+    createNeoforge("26.3", "26.3.0.118")
 
 //    createFabric("26.1", "0.144.0")
-    //createNeoforge("26.2", "26.2.0.93")
-    //createFabric("26.2", "0.153.0")
 //    createFabric("26.2", "0.153.0")
-    createFabric("26.3", "0.161.0")
+//    createFabric("26.3", "0.161.0")
 }
