@@ -1,5 +1,6 @@
 package com.moulberry.lattice.widget;
 
+import com.moulberry.lattice.LatticeMultiversion;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -14,6 +15,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -54,7 +56,10 @@ public abstract class DropdownWidget<T> extends Button implements WidgetExtraFun
         this.updateMessage();
     }
 
-    @Override
+    public void extractContents(@NotNull GuiGraphicsExtractor graphics) {
+        this.extractContents(graphics, LatticeMultiversion.getMouseX(graphics), LatticeMultiversion.getMouseY(graphics), LatticeMultiversion.getPartialTick(graphics));
+    }
+
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         this.extractDefaultSprite(graphics);
         this.extractDefaultLabel(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
@@ -166,7 +171,10 @@ public abstract class DropdownWidget<T> extends Button implements WidgetExtraFun
             this.value = value;
         }
 
-        @Override
+        public void extractContent(@NotNull GuiGraphicsExtractor graphics, boolean hovered) {
+            this.extractContent(graphics, LatticeMultiversion.getMouseX(graphics), LatticeMultiversion.getMouseY(graphics), hovered, LatticeMultiversion.getPartialTick(graphics));
+        }
+
         public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
             graphics.text(DropdownWidget.this.font,
                 Component.literal(this.value.toString()), this.getX(), this.getY(), -1);

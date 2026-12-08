@@ -1,5 +1,6 @@
 package com.moulberry.lattice.widget;
 
+import com.moulberry.lattice.LatticeMultiversion;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -12,6 +13,7 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -82,8 +84,11 @@ public class WidgetWithText extends AbstractWidget {
         }
     }
 
-    @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        this.extractWidgetRenderState(graphics, LatticeMultiversion.getMouseX(graphics), LatticeMultiversion.getMouseY(graphics), LatticeMultiversion.getPartialTick(graphics));
+    }
+
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         int x = this.getX() + 1;
         int y = this.getY();
 
@@ -91,17 +96,17 @@ public class WidgetWithText extends AbstractWidget {
 
         if (!titleLines.isEmpty()) {
             for (FormattedCharSequence line : getTitleLines()) {
-                guiGraphics.text(this.font, line, x, y, 0xFFFFFFFF);
+                graphics.text(this.font, line, x, y, 0xFFFFFFFF);
                 y += this.font.lineHeight;
             }
         }
 
-        this.widget.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        LatticeMultiversion.extractRenderState(this.widget, graphics, mouseX, mouseY, partialTick);
 
         x = this.getX()+4;
         y += this.widget.getHeight()+2;
         for (FormattedCharSequence line : getDescriptionLines()) {
-            guiGraphics.text(this.font, line, x, y, 0xFFE0E0E0);
+            graphics.text(this.font, line, x, y, 0xFFE0E0E0);
             y += this.font.lineHeight;
         }
     }

@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.moulberry.lattice.mixin.v264",
+  "compatibilityLevel": "JAVA_17",
+  "plugin": "com.moulberry.lattice.LatticeMixinConfigPlugin",
+  "client": [
+    "MixinSuperExtractRenderStateScreen",
+    "MixinSuperExtractWidgetRenderStateAbstractSliderButton",
+    "MixinLatticeMultiversion",
+    "GuiGraphicsExtractorAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

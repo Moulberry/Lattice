@@ -21,18 +21,12 @@ public interface WidgetFunction {
     AbstractWidget createWidget(Font font, @NotNull Component title, @Nullable Component description, int width);
 
     static WidgetFunction onOffButton(BooleanSupplier initial, Consumer<Boolean> setter) {
-        return (font, title, description, width) -> CycleButton.onOffBuilder(initial.getAsBoolean()).create(0, 0, width, 20, title, (cycleButton, bool) -> {
-            setter.accept(bool);
-        });
+        return LatticeMultiversion.onOffButton(initial, setter);
     }
 
     @SafeVarargs
     static <T> WidgetFunction cycleButton(Supplier<T> initial, Consumer<T> setter, T... values) {
-        return (font, title, description, width) -> CycleButton.builder(v -> Component.literal(v.toString()), initial.get())
-            .withValues(values)
-            .create(0, 0, width, 20, title, (btn, object) -> {
-                setter.accept(object);
-            });
+        return LatticeMultiversion.cycleButton(initial, setter, values);
     }
 
     static @NotNull WidgetFunction runnableButton(Runnable runnable) {

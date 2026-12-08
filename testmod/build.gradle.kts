@@ -40,9 +40,9 @@ cloche {
     }
 
     fun createFabric(version: String, apiVersion: String) {
-        fabric("fabric") {
+        fabric("fabric:${version}") {
             minecraftVersion = version
-            loaderVersion = "0.19.5"
+            loaderVersion = "0.20.1"
 
             includedClient()
 
@@ -94,4 +94,5 @@ cloche {
 //    createFabric("26.1", "0.144.0")
 //    createFabric("26.2", "0.153.0")
 //    createFabric("26.3", "0.161.0")
+//    createFabric("26.4", "0.169.2")
 }

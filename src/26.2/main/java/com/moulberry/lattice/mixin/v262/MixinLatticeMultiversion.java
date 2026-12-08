@@ -1,13 +1,25 @@
 package com.moulberry.lattice.mixin.v262;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.moulberry.lattice.WidgetFunction;
 import com.moulberry.lattice.keybind.LatticeInputType;
 import com.moulberry.lattice.LatticeMultiversion;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
+
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 @Mixin(LatticeMultiversion.class)
 public class MixinLatticeMultiversion {
@@ -49,6 +61,43 @@ public class MixinLatticeMultiversion {
     @Overwrite
     public static int keyRightSuper() {
         return InputConstants.KEY_RSUPER;
+    }
+
+    @Overwrite
+    public static boolean isVisible(AbstractWidget widget) {
+        return widget.visible;
+    }
+
+    @Overwrite
+    public static void setVisible(AbstractWidget widget, boolean visible) {
+        widget.visible = visible;
+    }
+
+    @Overwrite
+    public static void extractRenderState(Renderable renderable, GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        renderable.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    }
+
+    @Overwrite
+    public static void visitComponent(FormattedText formattedText, FormattedText.StyledContentConsumer consumer) {
+        formattedText.visit(consumer, Style.EMPTY);
+    }
+
+    @Overwrite
+    public static WidgetFunction onOffButton(BooleanSupplier initial, Consumer<Boolean> setter) {
+        return (font, title, description, width) -> CycleButton.onOffBuilder(initial.getAsBoolean()).create(0, 0, width, 20, title, (cycleButton, bool) -> {
+            setter.accept(bool);
+        });
+    }
+
+    @Overwrite
+    @SafeVarargs
+    public static <T> WidgetFunction cycleButton(Supplier<T> initial, Consumer<T> setter, T... values) {
+        return (font, title, description, width) -> CycleButton.builder(v -> Component.literal(v.toString()), initial.get())
+                                                               .withValues(values)
+                                                               .create(0, 0, width, 20, title, (btn, object) -> {
+                                                                   setter.accept(object);
+                                                               });
     }
 
 }

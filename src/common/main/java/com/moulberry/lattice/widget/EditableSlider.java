@@ -1,6 +1,7 @@
 package com.moulberry.lattice.widget;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.moulberry.lattice.LatticeMultiversion;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -13,6 +14,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
@@ -58,12 +60,19 @@ public abstract class EditableSlider<T> extends AbstractSliderButton {
         }
     }
 
-    @Override
+    public void callSuperExtractWidgetRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        throw new Error("Implemented by MixinSuperExtractWidgetRenderStateAbstractWidget");
+    }
+
+    public void extractWidgetRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        this.extractWidgetRenderState(graphics, LatticeMultiversion.getMouseX(graphics), LatticeMultiversion.getMouseY(graphics), LatticeMultiversion.getPartialTick(graphics));
+    }
+
     public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         if (this.editBox.isFocused()) {
-            this.editBox.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+            LatticeMultiversion.extractRenderState(this.editBox, graphics, mouseX, mouseY, a);
         } else {
-            super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+            this.callSuperExtractWidgetRenderState(graphics, mouseX, mouseY, a);
         }
     }
 

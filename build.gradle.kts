@@ -72,9 +72,6 @@ cloche {
         mixins.from("src/26.3/main/mixins/lattice263.mixins.json")
     }
 
-    val neoforgecommon = common("neoforgecommon")
-    val fabriccommon = common("fabriccommon")
-
     val commonMinecraftVersion: Attribute<String> = Attribute.of("com.moulberry.commonMinecraftVersion", String::class.java)
 
     fun createCommon(version: String): CommonTarget {
@@ -92,9 +89,9 @@ cloche {
         val rawVersion = version.split("-")[0]
         fabric("fabric:${rawVersion}") {
             minecraftVersion = version
-            loaderVersion = "0.19.5"
+            loaderVersion = "0.20.1"
 
-            dependsOn(commonTarget, fabriccommon)
+            dependsOn(commonTarget)
 
             includedClient()
 
@@ -105,7 +102,7 @@ cloche {
             minecraftVersion = version
             loaderVersion = neoforge
 
-            dependsOn(commonTarget, neoforgecommon)
+            dependsOn(commonTarget)
 
             jarOutputs.add(finalJar)
 
@@ -119,6 +116,7 @@ cloche {
         }
     }
 
+    create("26.4", "26.4.0.0-beta")
     create("26.3", "26.3.0.118")
     create("26.2", "26.2.0.93")
     create("26.1", "26.1.0.19-beta")
