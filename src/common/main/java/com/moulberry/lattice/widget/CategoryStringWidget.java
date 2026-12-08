@@ -1,5 +1,6 @@
 package com.moulberry.lattice.widget;
 
+import com.moulberry.lattice.LatticeMultiversion;
 import com.moulberry.lattice.element.LatticeElements;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
@@ -11,6 +12,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -33,7 +35,10 @@ public class CategoryStringWidget extends AbstractWidget implements WidgetExtraF
         this.font = font;
     }
 
-    @Override
+    public void extractWidgetRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        this.extractWidgetRenderState(graphics, LatticeMultiversion.getMouseX(graphics), LatticeMultiversion.getMouseY(graphics), LatticeMultiversion.getPartialTick(graphics));
+    }
+
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         int x = this.getX();
         int y = this.getY() + (this.getHeight() - this.font.lineHeight) / 2;

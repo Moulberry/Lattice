@@ -235,7 +235,7 @@ public class LatticeConfigScreen extends Screen {
             var widgets = this.elementSearcher.getSearchedWidgets(this.font, this.buttonWidth);
             if (widgets != null) {
                 for (AbstractWidget widget : widgets) {
-                    if (widget.visible) {
+                    if (LatticeMultiversion.isVisible(widget)) {
                         children.add(widget);
                     }
                 }
@@ -261,7 +261,7 @@ public class LatticeConfigScreen extends Screen {
             return;
         }
         for (AbstractWidget widget : widgets) {
-            if (!widget.visible) {
+            if (!LatticeMultiversion.isVisible(widget)) {
                 continue;
             }
             list.add(widget);
@@ -294,7 +294,7 @@ public class LatticeConfigScreen extends Screen {
                 var widgets = this.elementSearcher.getSearchedWidgets(this.font, this.buttonWidth);
                 if (widgets != null) {
                     for (AbstractWidget widget : widgets) {
-                        if (!widget.visible) {
+                        if (!LatticeMultiversion.isVisible(widget)) {
                             continue;
                         }
                         if (widget.isMouseOver(mouseX, mouseY)) {
@@ -326,7 +326,7 @@ public class LatticeConfigScreen extends Screen {
             return Optional.empty();
         }
         for (AbstractWidget abstractWidget : widgets) {
-            if (!abstractWidget.visible) {
+            if (!LatticeMultiversion.isVisible(abstractWidget)) {
                 continue;
             }
             if (abstractWidget.isMouseOver(mouseX, mouseY)) {
@@ -732,11 +732,18 @@ public class LatticeConfigScreen extends Screen {
         guiGraphics.centeredText(this.font, this.title, this.width/2, 8, 0xFFFFFFFF);
     }
 
-    @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderDividersAndBackground(guiGraphics);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        this.extractRenderState(graphics, LatticeMultiversion.getMouseX(graphics), LatticeMultiversion.getMouseY(graphics), LatticeMultiversion.getPartialTick(graphics));
+    }
 
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void callSuperExtractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        throw new Error("Implemented by MixinSuperExtractRenderStateScreen");
+    }
+
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        this.renderDividersAndBackground(graphics);
+
+        this.callSuperExtractRenderState(graphics, mouseX, mouseY, partialTick);
 
         WidgetExtraFunctionality popupHolder = this.currentExtraFunctionalityWidget;
         GuiEventListener popupWidget = popupHolder == null ? null : popupHolder.getPopup();
@@ -745,24 +752,24 @@ public class LatticeConfigScreen extends Screen {
         int mouseYForNonPopup = popupWidget == null ? mouseY : 0;
 
         if (this.searching) {
-            guiGraphics.enableScissor(0, TOP_PADDING, this.width, this.height-BOTTOM_PADDING);
-            positionAndRenderSearchWidgets(guiGraphics, mouseXForNonPopup, mouseYForNonPopup, partialTick);
-            guiGraphics.disableScissor();
+            graphics.enableScissor(0, TOP_PADDING, this.width, this.height-BOTTOM_PADDING);
+            positionAndRenderSearchWidgets(graphics, mouseXForNonPopup, mouseYForNonPopup, partialTick);
+            graphics.disableScissor();
 
-            renderSearchListScrollBar(guiGraphics);
+            renderSearchListScrollBar(graphics);
         } else {
             int mid = (this.width-1)/2;
 
-            guiGraphics.enableScissor(0, TOP_PADDING, mid, this.height-BOTTOM_PADDING);
-            positionAndRenderCategoryWidgets(guiGraphics, mouseXForNonPopup, mouseYForNonPopup, partialTick);
-            guiGraphics.disableScissor();
+            graphics.enableScissor(0, TOP_PADDING, mid, this.height-BOTTOM_PADDING);
+            positionAndRenderCategoryWidgets(graphics, mouseXForNonPopup, mouseYForNonPopup, partialTick);
+            graphics.disableScissor();
 
             this.scrollToSubcategoryStart = -1;
             this.scrollToSubcategoryEnd = -1;
 
-            guiGraphics.enableScissor(mid+2, TOP_PADDING, this.width, this.height-BOTTOM_PADDING);
-            positionAndRenderOptionWidgets(guiGraphics, mouseXForNonPopup, mouseYForNonPopup, partialTick);
-            guiGraphics.disableScissor();
+            graphics.enableScissor(mid+2, TOP_PADDING, this.width, this.height-BOTTOM_PADDING);
+            positionAndRenderOptionWidgets(graphics, mouseXForNonPopup, mouseYForNonPopup, partialTick);
+            graphics.disableScissor();
 
             if (this.scrollToSubcategory == null || this.scrollToSubcategoryStart < 0 || this.scrollToSubcategoryEnd < 0) {
                 this.scrollToSubcategory = null;
@@ -792,8 +799,8 @@ public class LatticeConfigScreen extends Screen {
                 }
             }
 
-            renderCategoryListScrollBar(guiGraphics);
-            renderOptionListScrollBar(guiGraphics);
+            renderCategoryListScrollBar(graphics);
+            renderOptionListScrollBar(graphics);
         }
 
         if (popupWidget != null) {
@@ -818,7 +825,7 @@ public class LatticeConfigScreen extends Screen {
                 }
             }
             if (popupWidget instanceof Renderable renderable) {
-                renderable.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+                LatticeMultiversion.extractRenderState(renderable, graphics, mouseX, mouseY, partialTick);
             }
         }
     }
@@ -843,7 +850,7 @@ public class LatticeConfigScreen extends Screen {
                 this.widgetContext.tick(widget);
             }
 
-            if (!widget.visible) {
+            if (!LatticeMultiversion.isVisible(widget)) {
                 if (focused == widget) {
                     this.clearFocusInternal();
                 }
@@ -860,7 +867,7 @@ public class LatticeConfigScreen extends Screen {
                 widget.setPosition(newX, newY);
             }
             if (guiGraphics != null) {
-                widget.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+                LatticeMultiversion.extractRenderState(widget, guiGraphics, mouseX, mouseY, partialTick);
             }
             currentY += widget.getHeight() + ITEM_PADDING;
         }
@@ -888,7 +895,7 @@ public class LatticeConfigScreen extends Screen {
                 categoryButton.setPosition(newX, newY);
             }
             if (guiGraphics != null) {
-                categoryButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+                LatticeMultiversion.extractRenderState(categoryButton, guiGraphics, mouseX, mouseY, partialTick);
             }
             currentY += categoryButton.getHeight() + ITEM_PADDING;
         }
@@ -941,7 +948,7 @@ public class LatticeConfigScreen extends Screen {
                 this.widgetContext.tick(widget);
             }
 
-            if (!widget.visible) {
+            if (!LatticeMultiversion.isVisible(widget)) {
                 if (focused == widget) {
                     this.clearFocusInternal();
                 }
@@ -953,7 +960,7 @@ public class LatticeConfigScreen extends Screen {
                 widget.setPosition(x, newY);
             }
             if (guiGraphics != null) {
-                widget.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+                LatticeMultiversion.extractRenderState(widget, guiGraphics, mouseX, mouseY, partialTick);
             }
 
             boolean scrollTo = widget instanceof SubcategoryButton subcategoryButton && subcategoryButton.getSubcategory() == this.scrollToSubcategory;

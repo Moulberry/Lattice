@@ -66,15 +66,15 @@ public class LatticeWidgetContext {
     public void tick(AbstractWidget widget) {
         BooleanSupplier hideCondition = this.hideOnTick.get(widget);
         if (hideCondition != null) {
-            widget.visible = !checkMemorizedCondition(hideCondition);
+            LatticeMultiversion.setVisible(widget, !checkMemorizedCondition(hideCondition));
             if (widget instanceof WidgetWithText widgetWithText) {
-                widgetWithText.widget.visible = widget.visible;
-            } else if (!widget.visible && widget instanceof SubcategoryButton subcategoryButton) {
+                LatticeMultiversion.setVisible(widgetWithText.widget, LatticeMultiversion.isVisible(widget));
+            } else if (!LatticeMultiversion.isVisible(widget) && widget instanceof SubcategoryButton subcategoryButton) {
                 subcategoryButton.setOpen(false);
             }
         }
 
-        if (!widget.visible) {
+        if (!LatticeMultiversion.isVisible(widget)) {
             return;
         }
 
@@ -121,7 +121,7 @@ public class LatticeWidgetContext {
         }
 
         if (hiddenDynamic != null && hiddenDynamic.frequency() == LatticeDynamicFrequency.EVERY_TICK) {
-            widget.visible = !hiddenDynamic.condition().getAsBoolean();
+            LatticeMultiversion.setVisible(widget, !hiddenDynamic.condition().getAsBoolean());
             this.hideOnTick.put(widget, hiddenDynamic.condition());
         }
         if (disabledDynamic != null && disabledDynamic.frequency() == LatticeDynamicFrequency.EVERY_TICK) {
@@ -184,9 +184,9 @@ public class LatticeWidgetContext {
         }
 
         if (hiddenDynamic != null && hiddenDynamic.frequency() == LatticeDynamicFrequency.EVERY_TICK) {
-            widget.visible = !hiddenDynamic.condition().getAsBoolean();
+            LatticeMultiversion.setVisible(widget, !hiddenDynamic.condition().getAsBoolean());
             if (widget instanceof WidgetWithText widgetWithText) {
-                widgetWithText.widget.visible = widget.visible;
+                LatticeMultiversion.setVisible(widgetWithText.widget, LatticeMultiversion.isVisible(widget));
             }
 
             this.hideOnTick.put(widget, hiddenDynamic.condition());

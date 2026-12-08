@@ -12,6 +12,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
 import java.util.function.Supplier;
@@ -35,7 +36,10 @@ public class KeybindButton extends Button implements WidgetExtraFunctionality {
         this.updateMessage();
     }
 
-    @Override
+    public void extractContents(@NotNull GuiGraphicsExtractor graphics) {
+        this.extractContents(graphics, LatticeMultiversion.getMouseX(graphics), LatticeMultiversion.getMouseY(graphics), LatticeMultiversion.getPartialTick(graphics));
+    }
+
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         this.extractDefaultSprite(graphics);
         this.extractDefaultLabel(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));

@@ -1,5 +1,6 @@
 package com.moulberry.lattice.widget;
 
+import com.moulberry.lattice.LatticeMultiversion;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -9,6 +10,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
+import org.jetbrains.annotations.NotNull;
 
 public class CenteredStringWidget extends AbstractWidget {
 
@@ -22,6 +24,10 @@ public class CenteredStringWidget extends AbstractWidget {
         super(x, y, width, height, component);
         this.active = false;
         this.font = font;
+    }
+
+    public void extractWidgetRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        this.extractWidgetRenderState(graphics, LatticeMultiversion.getMouseX(graphics), LatticeMultiversion.getMouseY(graphics), LatticeMultiversion.getPartialTick(graphics));
     }
 
     public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int i, int j, float f) {

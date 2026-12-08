@@ -28,11 +28,14 @@ public class LatticeMixinConfigPlugin implements IMixinConfigPlugin {
         Map.entry("v12111", 4663),
         Map.entry("v261", 4764),
         Map.entry("v262", 4883),
-        Map.entry("v263", 4998)
+        Map.entry("v263", 4998),
+        Map.entry("v264", 5119)
     );
 
     private static final Map<String, List<String>> versionedMixinMap = Map.ofEntries(
-        Map.entry("MixinLatticeMultiversion", List.of("v261", "v262", "v263"))
+        Map.entry("MixinLatticeMultiversion", List.of("v261", "v262", "v263", "v264")),
+        Map.entry("MixinSuperExtractWidgetRenderStateAbstractSliderButton", List.of("v261", "v264")),
+        Map.entry("MixinSuperExtractRenderStateScreen", List.of("v261", "v264"))
     );
 
     @Override
@@ -40,6 +43,10 @@ public class LatticeMixinConfigPlugin implements IMixinConfigPlugin {
         Objects.requireNonNull(this.mixinPackage);
 
         if (mixinClassName.startsWith(this.mixinPackage + ".")) {
+            if (!mixinClassName.startsWith(this.mixinPackage + ".Mixin")) {
+                return true;
+            }
+
             if (dataVersion == -1) {
                 try {
                     try (InputStream inputStream = LatticeMixinConfigPlugin.class.getResourceAsStream("/version.json")) {

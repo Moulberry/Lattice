@@ -1,6 +1,7 @@
 package com.moulberry.lattice.widget;
 
 import com.moulberry.lattice.LatticeConfigScreen;
+import com.moulberry.lattice.LatticeMultiversion;
 import com.moulberry.lattice.LatticeTextComponents;
 import com.moulberry.lattice.LatticeWidgetContext;
 import com.moulberry.lattice.element.LatticeElement;
@@ -13,6 +14,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,7 +52,10 @@ public class SubcategoryButton extends Button implements WidgetExtraFunctionalit
         }
     }
 
-    @Override
+    public void extractContents(@NotNull GuiGraphicsExtractor graphics) {
+        this.extractContents(graphics, LatticeMultiversion.getMouseX(graphics), LatticeMultiversion.getMouseY(graphics), LatticeMultiversion.getPartialTick(graphics));
+    }
+
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         this.extractDefaultSprite(graphics);
         this.extractDefaultLabel(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));

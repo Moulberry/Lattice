@@ -67,6 +67,7 @@ cloche {
         mixins.from("src/26.1/main/mixins/lattice261.mixins.json")
         mixins.from("src/26.2/main/mixins/lattice262.mixins.json")
         mixins.from("src/26.3/main/mixins/lattice263.mixins.json")
+        mixins.from("src/26.4/main/mixins/lattice264.mixins.json")
     }
 
     val commonMinecraftVersion: Attribute<String> = Attribute.of("com.moulberry.commonMinecraftVersion", String::class.java)
@@ -86,7 +87,7 @@ cloche {
         val rawVersion = version.split("-")[0]
         fabric("fabric:${rawVersion}") {
             minecraftVersion = version
-            loaderVersion = "0.19.5"
+            loaderVersion = "0.20.1"
 
             dependsOn(commonTarget)
 
@@ -96,6 +97,7 @@ cloche {
         }
     }
 
+    create("26.4")
     create("26.3")
     create("26.2")
     create("26.1")

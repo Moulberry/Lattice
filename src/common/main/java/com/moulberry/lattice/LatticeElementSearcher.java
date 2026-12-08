@@ -265,7 +265,7 @@ public class LatticeElementSearcher {
 
         ApplySearchStyleToComponentState state = new ApplySearchStyleToComponentState();
 
-        component.visit((style, string) -> {
+        LatticeMultiversion.visitComponent(component, (style, string) -> {
             if (string.isEmpty()) {
                 return Optional.empty();
             }
@@ -326,7 +326,7 @@ public class LatticeElementSearcher {
             }
 
             return Optional.empty();
-        }, Style.EMPTY);
+        });
 
         for (MaybeMatchingFragment fragment : state.maybeMatchingFragments) {
             newComponent.append(Component.literal(fragment.content).setStyle(fragment.style));
