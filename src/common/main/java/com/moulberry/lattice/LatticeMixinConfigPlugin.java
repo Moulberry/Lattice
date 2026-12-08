@@ -2,6 +2,7 @@ package com.moulberry.lattice;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import net.minecraft.client.Minecraft;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -49,7 +50,7 @@ public class LatticeMixinConfigPlugin implements IMixinConfigPlugin {
 
             if (dataVersion == -1) {
                 try {
-                    try (InputStream inputStream = LatticeMixinConfigPlugin.class.getResourceAsStream("/version.json")) {
+                    try (InputStream inputStream = Minecraft.class.getResourceAsStream("/version.json")) {
                         if (inputStream == null) {
                             throw new RuntimeException("/version.json is not present!");
                         }
