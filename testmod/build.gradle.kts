@@ -13,6 +13,8 @@ repositories {
     cloche {
         main()
         mavenFabric()
+        mavenNeoforged()
+        mavenNeoforgedMeta()
     }
 }
 
@@ -50,20 +52,47 @@ cloche {
 
             dependencies {
                 fabricApi(apiVersion, version.split("-")[0])
-                implementation(rootProject.tasks.named<Jar>("buildMergedFabric").get().outputs.files)
-                include(rootProject.tasks.named<Jar>("buildMergedFabric").get().outputs.files)
+                implementation(rootProject.tasks.named<Jar>("buildMerged").get().outputs.files)
+                include(rootProject.tasks.named<Jar>("buildMerged").get().outputs.files)
             }
 
             metadata {
                 entrypoint("main") {
-                    value = "com.moulberry.lattice.testmod.LatticeTestMod"
+                    value = "com.moulberry.lattice.testmod.FabricLatticeTestMod"
                 }
             }
         }
     }
 
+    fun createNeoforge(version: String, neoforgeVersion: String) {
+        neoforge("neoforge") {
+            minecraftVersion = version
+            loaderVersion = neoforgeVersion
+
+            runs {
+                client()
+            }
+
+            dependencies {
+                implementation(rootProject.tasks.named<Jar>("buildMerged").get().outputs.files)
+                include(rootProject.tasks.named<Jar>("buildMerged").get().outputs.files)
+            }
+
+            metadata {
+                modLoader = "javafml"
+                loaderVersion {
+                    start = "1"
+                    startInclusive = true
+                }
+            }
+        }
+    }
+//    createNeoforge("26.1", "26.1.0.19-beta")
+//    createNeoforge("26.2", "26.2.0.93")
+    createNeoforge("26.3", "26.3.0.118")
+
 //    createFabric("26.1", "0.144.0")
 //    createFabric("26.2", "0.153.0")
-    createFabric("26.3", "0.169.0")
+//    createFabric("26.3", "0.161.0")
 //    createFabric("26.4", "0.169.2")
 }

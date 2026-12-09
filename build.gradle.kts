@@ -2,7 +2,8 @@ import earth.terrarium.cloche.api.target.CommonTarget
 import com.vanniktech.maven.publish.JavaLibrary
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.SonatypeHost
-import earth.terrarium.cloche.api.attributes.TargetAttributes
+import earth.terrarium.cloche.api.attributes.CompilationAttributes
+import earth.terrarium.cloche.api.attributes.ModDistribution
 
 plugins {
     id("earth.terrarium.cloche") version "0.18.8+beta-2"
@@ -34,8 +35,7 @@ dependencies {
     compileOnly("org.jetbrains:annotations:23.0.0")
 }
 
-var fabricJarOutputs = mutableListOf<Provider<out Jar>>()
-var forgeLikeJarOutputs = mutableListOf<Provider<out Jar>>()
+var jarOutputs = mutableListOf<Provider<out Jar>>()
 
 java {
     toolchain {
@@ -67,7 +67,6 @@ cloche {
         mixins.from("src/26.1/main/mixins/lattice261.mixins.json")
         mixins.from("src/26.2/main/mixins/lattice262.mixins.json")
         mixins.from("src/26.3/main/mixins/lattice263.mixins.json")
-        mixins.from("src/26.4/main/mixins/lattice264.mixins.json")
     }
 
     val commonMinecraftVersion: Attribute<String> = Attribute.of("com.moulberry.commonMinecraftVersion", String::class.java)
@@ -81,7 +80,7 @@ cloche {
         }
     }
 
-    fun create(version: String) {
+    fun create(version: String, neoforge: String) {
         val commonTarget = createCommon(version)
 
         val rawVersion = version.split("-")[0]
@@ -93,21 +92,38 @@ cloche {
 
             includedClient()
 
-            fabricJarOutputs.add(finalJar)
+            jarOutputs.add(finalJar)
+        }
+
+        neoforge("neoforge:${rawVersion}") {
+            minecraftVersion = version
+            loaderVersion = neoforge
+
+            dependsOn(commonTarget)
+
+            jarOutputs.add(finalJar)
+
+            metadata {
+                modLoader = "javafml"
+                loaderVersion {
+                    start = "1"
+                    startInclusive = true
+                }
+            }
         }
     }
 
-    create("26.4")
-    create("26.3")
-    create("26.2")
-    create("26.1")
+    create("26.4", "26.4.0.0-beta")
+    create("26.3", "26.3.0.118")
+    create("26.2", "26.2.0.93")
+    create("26.1", "26.1.0.19-beta")
 }
 
-tasks.register<Jar>("buildMergedFabric") {
+tasks.register<Jar>("buildMerged") {
     archiveBaseName.set("lattice")
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
-    fabricJarOutputs.forEach { jarProvider ->
+    jarOutputs.forEach { jarProvider ->
         from(project.zipTree(jarProvider.get().archiveFile))
     }
 
@@ -116,24 +132,27 @@ tasks.register<Jar>("buildMergedFabric") {
     }
 }
 
-fun baseFabricConfiguration(configuration: Configuration) {
+fun baseConfiguration(configuration: Configuration) {
     configuration.outgoing.capability("com.moulberry:lattice:${rootProject.version}")
-    configuration.outgoing.artifact(tasks.named<Jar>("buildMergedFabric").get())
+    configuration.outgoing.artifact(tasks.named<Jar>("buildMerged").get())
 
     configuration.attributes.attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.LIBRARY))
     configuration.attributes.attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL))
     configuration.attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
     configuration.attributes.attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements.JAR))
+    configuration.attributes.attribute(CompilationAttributes.DISTRIBUTION, ModDistribution.client)
 }
 
-var fabricConfigurationApi = configurations.create("fabricApi") {
-    baseFabricConfiguration(this)
-    attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_API))
+var latticeConfigurationApi = configurations.create("latticeApi") {
+    baseConfiguration(this)
+    attributes
+        .attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_API))
 }
 
-var fabricConfigurationRuntime = configurations.create("fabricRuntime") {
-    baseFabricConfiguration(this)
-    attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+var latticeConfigurationRuntime = configurations.create("latticeRuntime") {
+    baseConfiguration(this)
+    attributes
+        .attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
 }
 
 val javaComponent = components.findByName("java") as AdhocComponentWithVariants
@@ -147,11 +166,11 @@ rootProject.configurations.forEach {
     } catch (ignored: Exception) {}
 }
 
-javaComponent.addVariantsFromConfiguration(fabricConfigurationApi) {
+javaComponent.addVariantsFromConfiguration(latticeConfigurationApi) {
     mapToMavenScope("runtime")
     mapToOptional()
 }
-javaComponent.addVariantsFromConfiguration(fabricConfigurationRuntime) {
+javaComponent.addVariantsFromConfiguration(latticeConfigurationRuntime) {
     mapToMavenScope("runtime")
     mapToOptional()
 }
